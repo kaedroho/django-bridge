@@ -14,7 +14,18 @@ export function buildLinkElement(
     | null
 ): ReactElement {
   const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (href) {
+    // Only intercept a plain primary-button click; let modified clicks
+    // (⌘/ctrl/⇧/⌥) and target="_blank" fall through to native behaviour.
+    if (
+      href &&
+      !e.defaultPrevented &&
+      e.button === 0 &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.shiftKey &&
+      !e.altKey &&
+      (!props.target || props.target === "_self")
+    ) {
       e.preventDefault();
       // eslint-disable-next-line no-void
       void navigate(href, { skipDirtyFormCheck });
