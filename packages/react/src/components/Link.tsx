@@ -6,7 +6,13 @@ export interface LinkProps extends React.HTMLProps<HTMLAnchorElement> {
 }
 
 export function buildLinkElement(
-  { children, href, skipDirtyFormCheck = false, ...props }: LinkProps,
+  {
+    children,
+    href,
+    skipDirtyFormCheck = false,
+    onClick: onClickProp,
+    ...props
+  }: LinkProps,
   { navigate }: Navigation,
   ref:
     | ((instance: HTMLAnchorElement | null) => void)
@@ -14,6 +20,9 @@ export function buildLinkElement(
     | null
 ): ReactElement {
   const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // Run any consumer-provided handler first.
+    onClickProp?.(e);
+
     // Only intercept a plain primary-button click; let modified clicks
     // (⌘/ctrl/⇧/⌥) and target="_blank" fall through to native behaviour.
     if (
@@ -33,8 +42,8 @@ export function buildLinkElement(
   };
 
   return (
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
-    <a onClick={onClick} href={href || "#"} ref={ref} {...props}>
+    // `onClick` is placed after the spread so a consumer-supplied handler on `props` can't clobber our navigation handler.
+    <a href={href || "#"} ref={ref} {...props} onClick={onClick}>
       {children}
     </a>
   );
